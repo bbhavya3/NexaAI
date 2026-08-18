@@ -10,15 +10,17 @@ if not GEMINI_API_KEY:
 client = genai.Client(
     api_key=GEMINI_API_KEY,
     http_options={
-        "timeout": 30000
+        "timeout": 120000
     }
 )
 
 
-def ask_gemini(prompt: str) -> str:
-    response = client.models.generate_content(
+def ask_gemini_stream(prompt: str):
+    response_stream = client.models.generate_content_stream(
         model="gemini-3.6-flash",
         contents=prompt
     )
 
-    return response.text
+    for chunk in response_stream:
+        if chunk.text:
+            yield chunk.text
